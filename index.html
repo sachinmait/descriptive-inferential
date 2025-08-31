@@ -260,12 +260,58 @@
                 scenario: "A company tests a new phone battery on 500 phones and claims it will last for 24 hours for all users.",
                 answer: "inferential",
                 explanation: "The company is generalizing the results from a test group (500 phones) to all phones of that model."
+            },
+            {
+                scenario: "A health report summarizes the birth weights of all babies born in a specific hospital in 2024.",
+                answer: "descriptive",
+                explanation: "It describes the entire population of babies born in that hospital for that year. No inferences are made."
+            },
+            {
+                scenario: "After analyzing the wing spans of 200 captured butterflies, a biologist estimates the average wing span for the entire species.",
+                answer: "inferential",
+                explanation: "An estimate about the entire species (population) is made from a smaller sample (200 butterflies)."
+            },
+            {
+                scenario: "The final scoreboard of a football game lists the total points for each team.",
+                answer: "descriptive",
+                explanation: "This is a factual summary of the complete data from the game."
+            },
+            {
+                scenario: "A car magazine tests 10 cars of a new model to predict its average fuel efficiency for all cars of that model.",
+                answer: "inferential",
+                explanation: "A prediction about all cars is being made based on a small test sample."
+            },
+            {
+                scenario: "A student calculates the mean, median, and mode of the test scores for their math class.",
+                answer: "descriptive",
+                explanation: "These are summary statistics for the specific, complete dataset of the math class scores."
+            },
+            {
+                scenario: "By surveying 5,000 households, a government agency projects the national unemployment rate.",
+                answer: "inferential",
+                explanation: "The national rate (population) is projected from data collected from a sample of households."
+            },
+            {
+                scenario: "A librarian creates a chart showing the number of books checked out for each genre last month.",
+                answer: "descriptive",
+                explanation: "This is a summary of all the checkout data from the previous month. It doesn't predict future checkouts."
+            },
+            {
+                scenario: "A pharmaceutical company runs a clinical trial on 1,000 patients to determine if a new drug is effective for the general population.",
+                answer: "inferential",
+                explanation: "The results from the trial sample are used to infer the drug's effectiveness for everyone."
+            },
+            {
+                scenario: "A user's music streaming summary shows their top 10 most played songs of the year.",
+                answer: "descriptive",
+                explanation: "This summarizes the user's complete listening history for that year."
             }
         ];
         
         let currentQuestionIndex = 0;
         let score = 0;
         let questionsShuffled = [];
+        const questionsPerGame = 6;
 
         function startGame() {
             learningSection.classList.add('hidden');
@@ -274,7 +320,8 @@
 
             score = 0;
             currentQuestionIndex = 0;
-            questionsShuffled = [...questions].sort(() => Math.random() - 0.5); // Shuffle questions
+            // Shuffle the full list of questions, then take the first 6 for this game session.
+            questionsShuffled = [...questions].sort(() => Math.random() - 0.5).slice(0, questionsPerGame);
             updateScore();
             displayQuestion();
         }
