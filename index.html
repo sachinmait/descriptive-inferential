@@ -140,6 +140,7 @@
     <script>
         // --- Three.js Background Animation ---
         let scene, camera, renderer, shapes;
+        const clock = new THREE.Clock(); // Clock for smooth time-based animation
 
         function initThreeJS() {
             scene = new THREE.Scene();
@@ -152,7 +153,7 @@
             shapes = [];
 
             // Add shapes
-            for (let i = 0; i < 20; i++) {
+            for (let i = 0; i < 35; i++) { // Increased number of shapes
                 let geometry;
                 const randGeom = Math.random();
                 if (randGeom < 0.33) {
@@ -166,10 +167,13 @@
                 const material = new THREE.MeshBasicMaterial({ color: colors[Math.floor(Math.random() * colors.length)] });
                 const shape = new THREE.Mesh(geometry, material);
                 
-                // Position shapes randomly
-                shape.position.x = (Math.random() - 0.5) * 20;
+                // Position shapes randomly across a wider area
+                shape.position.x = (Math.random() - 0.5) * 25;
                 shape.position.y = (Math.random() - 0.5) * 20;
                 shape.position.z = -10 - (Math.random() * 10);
+                
+                // Store initial Y position for animation reference
+                shape.userData.initialY = shape.position.y;
                 
                 // Random rotation
                 shape.rotation.x = Math.random() * Math.PI;
@@ -193,11 +197,18 @@
 
         function animate() {
             requestAnimationFrame(animate);
+            const elapsedTime = clock.getElapsedTime();
+
             // Animate shapes
             shapes.forEach(shape => {
-                shape.rotation.x += 0.002;
-                shape.rotation.y += 0.003;
+                // Increased rotation speed
+                shape.rotation.x += 0.004;
+                shape.rotation.y += 0.005;
+
+                // Add a more obvious up-and-down bobbing motion
+                shape.position.y = shape.userData.initialY + Math.sin(elapsedTime + shape.position.x) * 1.5;
             });
+
             renderer.render(scene, camera);
         }
         
@@ -329,3 +340,4 @@
     </script>
 </body>
 </html>
+
