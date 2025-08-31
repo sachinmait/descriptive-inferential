@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Descriptive vs. Inferential Statistics Adventure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Neobrutalism Style Customizations */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFDC8B; /* Light Yellow from palette */
+            color: #000000;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Archivo Black', sans-serif;
+        }
+
+        /* Neobrutalist Button Style */
+        .neo-btn {
+            border: 3px solid #000000;
+            box-shadow: 5px 5px 0px #000000;
+            transition: all 0.2s ease;
+            font-weight: bold;
+        }
+
+        .neo-btn:hover {
+            transform: translate(2px, 2px);
+            box-shadow: 3px 3px 0px #000000;
+        }
+
+        .neo-btn:active {
+            transform: translate(5px, 5px);
+            box-shadow: 0px 0px 0px #000000;
+        }
+
+        /* Neobrutalist Card/Container Style */
+        .neo-card {
+            border: 3px solid #000000;
+            box-shadow: 8px 8px 0px #000000;
+            border-radius: 0.5rem;
+        }
+        
+        #feedback-message.correct {
+            color: #0b6b00; /* Dark Green */
+        }
+
+        #feedback-message.incorrect {
+            color: #b30000; /* Dark Red */
+        }
+
+        /* Ensure the canvas is in the background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <!-- Three.js Canvas Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Main Content Container -->
+    <div class="relative min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
+        <main id="app-container" class="w-full max-w-4xl mx-auto space-y-8">
+
+            <!-- Header Section -->
+            <header class="text-center">
+                <h1 class="text-4xl md:text-6xl uppercase">Statistics Adventure</h1>
+                <p class="text-lg md:text-xl mt-2">Descriptive vs. Inferential</p>
+            </header>
+
+            <!-- Learning Section -->
+            <section id="learning-section" class="neo-card bg-white p-6 md:p-8">
+                <h2 class="text-2xl md:text-3xl mb-6 text-center">First, Let's Learn!</h2>
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Descriptive Statistics Card -->
+                    <div class="neo-card p-6" style="background-color: #C0F7FE;">
+                        <h3 class="text-xl md:text-2xl mb-3">Descriptive Statistics</h3>
+                        <p class="mb-4">This is about <strong class="font-bold">describing what you see.</strong> You take a group, collect data, and summarize it. You are NOT making guesses about a larger group.</p>
+                        <p class="font-bold">Example:</p>
+                        <p>You survey your class of 25 students and find that the average height is 165cm. This number describes your class.</p>
+                    </div>
+                    <!-- Inferential Statistics Card -->
+                    <div class="neo-card p-6" style="background-color: #99E885;">
+                        <h3 class="text-xl md:text-2xl mb-3">Inferential Statistics</h3>
+                        <p class="mb-4">This is about <strong class="font-bold">making an educated guess (an inference).</strong> You take a small sample, analyze it, and make a prediction about a much larger group.</p>
+                        <p class="font-bold">Example:</p>
+                        <p>You survey 100 students at your school (not all of them) and find their average height. You then use this to estimate the average height of ALL students in the entire school district.</p>
+                    </div>
+                </div>
+                <div class="text-center mt-8">
+                    <button id="start-game-btn" class="neo-btn bg-[#F7CB46] text-black text-2xl px-8 py-3 rounded-md">Start the Game!</button>
+                </div>
+            </section>
+
+            <!-- Game Section (Initially hidden) -->
+            <section id="game-section" class="hidden neo-card bg-white p-6 md:p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl md:text-3xl">What type is it?</h2>
+                    <div class="text-xl font-bold neo-card bg-[#FE90E8] px-4 py-2">
+                        Score: <span id="score">0</span>
+                    </div>
+                </div>
+                
+                <div id="question-container" class="neo-card bg-gray-100 p-6 mb-6 min-h-[150px] flex items-center justify-center">
+                    <p id="question-text" class="text-center text-lg md:text-xl"></p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <button data-answer="descriptive" class="answer-btn neo-btn bg-[#C0F7FE] text-black text-xl w-full py-4 rounded-md">Descriptive</button>
+                    <button data-answer="inferential" class="answer-btn neo-btn bg-[#99E885] text-black text-xl w-full py-4 rounded-md">Inferential</button>
+                </div>
+                
+                <div id="feedback-container" class="mt-6 text-center min-h-[50px]">
+                     <p id="feedback-message" class="text-lg font-bold"></p>
+                     <p id="feedback-explanation" class="text-md mt-1"></p>
+                </div>
+            </section>
+            
+            <!-- End Game Section (Initially hidden) -->
+            <section id="end-game-section" class="hidden neo-card bg-white p-8 text-center">
+                <h2 class="text-3xl md:text-4xl mb-4">Game Over!</h2>
+                <p class="text-xl md:text-2xl mb-2">Your Final Score:</p>
+                <div id="final-score" class="text-6xl font-bold text-[#FE90E8] mb-8"></div>
+                <button id="restart-btn" class="neo-btn bg-[#F7CB46] text-black text-2xl px-8 py-3 rounded-md">Play Again</button>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // --- Three.js Background Animation ---
+        let scene, camera, renderer, shapes;
+
+        function initThreeJS() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            // Neobrutalism palette
+            const colors = [0xFE90E8, 0xC0F7FE, 0x99E885, 0xF7CB46, 0x000000];
+            shapes = [];
+
+            // Add shapes
+            for (let i = 0; i < 20; i++) {
+                let geometry;
+                const randGeom = Math.random();
+                if (randGeom < 0.33) {
+                     geometry = new THREE.BoxGeometry(1, 1, 1);
+                } else if (randGeom < 0.66) {
+                    geometry = new THREE.SphereGeometry(0.7, 16, 16);
+                } else {
+                    geometry = new THREE.ConeGeometry(0.7, 1.2, 8);
+                }
+               
+                const material = new THREE.MeshBasicMaterial({ color: colors[Math.floor(Math.random() * colors.length)] });
+                const shape = new THREE.Mesh(geometry, material);
+                
+                // Position shapes randomly
+                shape.position.x = (Math.random() - 0.5) * 20;
+                shape.position.y = (Math.random() - 0.5) * 20;
+                shape.position.z = -10 - (Math.random() * 10);
+                
+                // Random rotation
+                shape.rotation.x = Math.random() * Math.PI;
+                shape.rotation.y = Math.random() * Math.PI;
+
+                scene.add(shape);
+                shapes.push(shape);
+            }
+
+            camera.position.z = 5;
+            
+            // Handle window resizing
+            window.addEventListener('resize', onWindowResize, false);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            // Animate shapes
+            shapes.forEach(shape => {
+                shape.rotation.x += 0.002;
+                shape.rotation.y += 0.003;
+            });
+            renderer.render(scene, camera);
+        }
+        
+        // Run Three.js setup
+        initThreeJS();
+        animate();
+
+
+        // --- Game Logic ---
+        const learningSection = document.getElementById('learning-section');
+        const gameSection = document.getElementById('game-section');
+        const endGameSection = document.getElementById('end-game-section');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const questionText = document.getElementById('question-text');
+        const scoreDisplay = document.getElementById('score');
+        const answerButtons = document.querySelectorAll('.answer-btn');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const feedbackExplanation = document.getElementById('feedback-explanation');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const restartBtn = document.getElementById('restart-btn');
+
+        const questions = [
+            {
+                scenario: "A teacher calculates the average score of her 30 students on a recent test. The average is 85%.",
+                answer: "descriptive",
+                explanation: "This describes the entire group that was measured (the 30 students). No guesses were made about a larger population."
+            },
+            {
+                scenario: "A scientist studies a sample of 100 people to conclude that 60% of the entire country's population prefers coffee over tea.",
+                answer: "inferential",
+                explanation: "A conclusion about the whole country (population) is inferred from a small group (sample)."
+            },
+            {
+                scenario: "A report shows the exact number of red, blue, and green cars sold by a dealership last year.",
+                answer: "descriptive",
+                explanation: "This summarizes the complete data for that dealership. It doesn't predict anything."
+            },
+            {
+                scenario: "Based on a poll of 1,000 voters, a news channel predicts who will win the next election.",
+                answer: "inferential",
+                explanation: "A prediction about the entire election outcome is made based on a small sample of voters."
+            },
+            {
+                scenario: "A coach lists the heights of all 15 players on their basketball team.",
+                answer: "descriptive",
+                explanation: "This is a direct summary of the data for the specific group (the team)."
+            },
+            {
+                scenario: "A company tests a new phone battery on 500 phones and claims it will last for 24 hours for all users.",
+                answer: "inferential",
+                explanation: "The company is generalizing the results from a test group (500 phones) to all phones of that model."
+            }
+        ];
+        
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let questionsShuffled = [];
+
+        function startGame() {
+            learningSection.classList.add('hidden');
+            endGameSection.classList.add('hidden');
+            gameSection.classList.remove('hidden');
+
+            score = 0;
+            currentQuestionIndex = 0;
+            questionsShuffled = [...questions].sort(() => Math.random() - 0.5); // Shuffle questions
+            updateScore();
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            resetFeedback();
+            if (currentQuestionIndex < questionsShuffled.length) {
+                questionText.textContent = questionsShuffled[currentQuestionIndex].scenario;
+                answerButtons.forEach(btn => btn.disabled = false);
+            } else {
+                endGame();
+            }
+        }
+
+        function checkAnswer(selectedAnswer) {
+            answerButtons.forEach(btn => btn.disabled = true);
+            const correct = selectedAnswer === questionsShuffled[currentQuestionIndex].answer;
+            const currentQuestion = questionsShuffled[currentQuestionIndex];
+
+            if (correct) {
+                score++;
+                feedbackMessage.textContent = "Correct!";
+                feedbackMessage.className = "text-lg font-bold correct";
+                feedbackExplanation.textContent = "";
+            } else {
+                feedbackMessage.textContent = "Not Quite!";
+                feedbackMessage.className = "text-lg font-bold incorrect";
+                feedbackExplanation.textContent = currentQuestion.explanation;
+            }
+            updateScore();
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                displayQuestion();
+            }, correct ? 1500 : 4000); // Longer delay if incorrect to read explanation
+        }
+
+        function updateScore() {
+            scoreDisplay.textContent = score;
+        }
+
+        function resetFeedback() {
+            feedbackMessage.textContent = '';
+            feedbackExplanation.textContent = '';
+        }
+        
+        function endGame() {
+            gameSection.classList.add('hidden');
+            endGameSection.classList.remove('hidden');
+            finalScoreDisplay.textContent = `${score} / ${questionsShuffled.length}`;
+        }
+
+        // Event Listeners
+        startGameBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+
+        answerButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                checkAnswer(button.dataset.answer);
+            });
+        });
+
+    </script>
+</body>
+</html>
